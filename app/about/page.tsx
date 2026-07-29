@@ -112,7 +112,7 @@ export default function AboutPage() {
           <SectionHeading eyebrow="Journey" title="Experience & Education" />
           <div>
             {experience.map((item, i) => (
-             <TimelineItem key={item.title} item={item} index={i} isLast={i === experience.length - 1} />
+            <TimelineItem key={item.title} item={item} index={i} isLast={i === experience.length - 1} />
             ))}
           </div>
         </div>

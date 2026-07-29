@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { MDXRemote } from "next-mdx-remote/rsc";
 import { ArrowLeft, CalendarDays, Clock, User } from "lucide-react";
 import { getAllBlogSlugs, getBlogPostBySlug, getAllBlogPosts } from "@/lib/mdx";
 import { formatDate, readingTime } from "@/lib/utils";
@@ -32,23 +31,107 @@ export function generateMetadata({ params }: BlogPostPageProps): Metadata {
   };
 }
 
-const mdxComponents = {
-  h2: (props: React.HTMLAttributes<HTMLHeadingElement>) => (
-    <h2 className="mt-10 mb-4 text-2xl font-bold text-primary" {...props} />
-  ),
-  h3: (props: React.HTMLAttributes<HTMLHeadingElement>) => (
-    <h3 className="mt-8 mb-3 text-xl font-bold text-primary" {...props} />
-  ),
-  p: (props: React.HTMLAttributes<HTMLParagraphElement>) => (
-    <p className="mb-4 leading-relaxed text-foreground/80" {...props} />
-  ),
-  ul: (props: React.HTMLAttributes<HTMLUListElement>) => (
-    <ul className="mb-4 ml-6 list-disc space-y-2 text-foreground/80" {...props} />
-  ),
-  a: (props: React.AnchorHTMLAttributes<HTMLAnchorElement>) => (
-    <a className="text-accent underline hover:text-secondary" {...props} />
-  ),
-};
+function renderContent(content: string) {
+  // Simple MDX-like rendering for headings, paragraphs, lists, and links
+  const lines = content.split("\n");
+  const elements: JSX.Element[] = [];
+  let i = 0;
+
+  while (i < lines.length) {
+    const line = lines[i].trim();
+
+    if (line === "") {
+      i++;
+      continue;
+    }
+
+    // Headings
+    if (line.startsWith("## ")) {
+      elements.push(
+        <h2 key={i} className="mt-10 mb-4 text-2xl font-bold text-primary">
+          {line.replace("## ", "")}
+        </h2>
+      );
+      i++;
+      continue;
+    }
+
+    if (line.startsWith("### ")) {
+      elements.push(
+        <h3 key={i} className="mt-8 mb-3 text-xl font-bold text-primary">
+          {line.replace("### ", "")}
+        </h3>
+      );
+      i++;
+      continue;
+    }
+
+    // Unordered list items
+    if (line.startsWith("- ")) {
+      const listItems: string[] = [];
+      while (i < lines.length && lines[i].trim().startsWith("- ")) {
+        listItems.push(lines[i].trim().replace("- ", ""));
+        i++;
+      }
+      elements.push(
+        <ul key={i} className="mb-4 ml-6 list-disc space-y-2 text-foreground/80">
+          {listItems.map((item, idx) => (
+            <li key={idx}>{renderInline(item)}</li>
+          ))}
+        </ul>
+      );
+      continue;
+    }
+
+    // Regular paragraph
+    elements.push(
+      <p key={i} className="mb-4 leading-relaxed text-foreground/80">
+        {renderInline(line)}
+      </p>
+    );
+    i++;
+  }
+
+  return elements;
+}
+
+function renderInline(text: string): React.ReactNode {
+  // Bold: **text**
+  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  return parts.map((part, i) => {
+    if (part.startsWith("**") && part.endsWith("**")) {
+      return <strong key={i}>{part.slice(2, -2)}</strong>;
+    }
+    // Inline code: `text`
+    const codeParts = part.split(/(`[^`]+`)/g);
+    return codeParts.map((codePart, j) => {
+      if (codePart.startsWith("`") && codePart.endsWith("`")) {
+        return (
+          <code key={`${i}-${j}`} className="rounded bg-light px-1.5 py-0.5 text-sm text-secondary">
+            {codePart.slice(1, -1)}
+          </code>
+        );
+      }
+      // Links: [text](url)
+      const linkParts = codePart.split(/(\[[^\]]+\]\([^)]+\))/g);
+      return linkParts.map((linkPart, k) => {
+        const match = linkPart.match(/\[([^\]]+)\]\(([^)]+)\)/);
+        if (match) {
+          return (
+            <a
+              key={`${i}-${j}-${k}`}
+              href={match[2]}
+              className="text-accent underline hover:text-secondary"
+            >
+              {match[1]}
+            </a>
+          );
+        }
+        return linkPart;
+      });
+    });
+  });
+}
 
 export default function BlogPostPage({ params }: BlogPostPageProps) {
   const post = getBlogPostBySlug(params.slug);
@@ -104,7 +187,7 @@ export default function BlogPostPage({ params }: BlogPostPageProps) {
           </div>
 
           <div className="prose prose-lg mt-10 max-w-none">
-            <MDXRemote source={post.content} components={mdxComponents} />
+            {renderContent(post.content)}
           </div>
         </div>
       </article>

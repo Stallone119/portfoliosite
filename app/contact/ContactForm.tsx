@@ -1,21 +1,75 @@
 "use client";
 
-import { useState } from "react";
-import { Send, CheckCircle2, AlertCircle } from "lucide-react";
+import { useRef, useState } from "react";
+import { Send, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
 
 type Status = "idle" | "loading" | "success" | "error";
+type EmailStatus = "idle" | "checking" | "valid" | "invalid";
 
 export default function ContactForm() {
   const [status, setStatus] = useState<Status>("idle");
   const [errorMessage, setErrorMessage] = useState("");
+  const [emailStatus, setEmailStatus] = useState<EmailStatus>("idle");
+  const [emailError, setEmailError] = useState("");
+  const lastCheckedEmail = useRef("");
+
+  async function verifyEmail(email: string): Promise<boolean> {
+    if (!email) return false;
+
+    // Avoid re-checking an email we've already verified successfully.
+    if (email === lastCheckedEmail.current && emailStatus === "valid") {
+      return true;
+    }
+
+    setEmailStatus("checking");
+    setEmailError("");
+
+    try {
+      const res = await fetch("/api/verify-email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      const data = await res.json();
+
+      if (data.valid) {
+        setEmailStatus("valid");
+        lastCheckedEmail.current = email;
+        return true;
+      }
+
+      setEmailStatus("invalid");
+      setEmailError(data.reason || "Please enter a valid, registered email address.");
+      return false;
+    } catch {
+      // If our verification service itself fails, don't block the user.
+      setEmailStatus("valid");
+      lastCheckedEmail.current = email;
+      return true;
+    }
+  }
+
+  function handleEmailBlur(e: React.FocusEvent<HTMLInputElement>) {
+    const email = e.currentTarget.value.trim();
+    if (email) verifyEmail(email);
+  }
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setStatus("loading");
     setErrorMessage("");
 
     const form = e.currentTarget;
     const formData = new FormData(form);
+    const email = String(formData.get("email") || "").trim();
+
+    const isValidEmail = await verifyEmail(email);
+    if (!isValidEmail) {
+      setStatus("error");
+      setErrorMessage(emailError || "Please enter a valid, registered email address before sending.");
+      return;
+    }
+
+    setStatus("loading");
 
     try {
       const res = await fetch("https://formspree.io/f/xaqrvgqp", {
@@ -32,6 +86,8 @@ export default function ContactForm() {
       }
 
       setStatus("success");
+      setEmailStatus("idle");
+      lastCheckedEmail.current = "";
       form.reset();
     } catch (err) {
       setStatus("error");
@@ -59,54 +115,55 @@ export default function ContactForm() {
           <label htmlFor="email" className="mb-1.5 block text-sm font-semibold text-primary">
             Email <span className="text-accent">*</span>
           </label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            required
-            className="w-full rounded-xl border border-light bg-background px-4 py-3 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
-            placeholder="you@example.com"
-          />
+          <div className="relative">
+            <input
+              id="email"
+              name="email"
+              type="email"
+              required
+              onBlur={handleEmailBlur}
+              onChange={() => {
+                if (emailStatus !== "idle") setEmailStatus("idle");
+                if (emailError) setEmailError("");
+              }}
+              aria-invalid={emailStatus === "invalid"}
+              aria-describedby={emailStatus === "invalid" ? "email-error" : undefined}
+              className="w-full rounded-xl border border-light bg-background px-4 py-3 pr-10 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
+              placeholder="you@example.com"
+            />
+            <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2">
+              {emailStatus === "checking" && (
+                <Loader2 size={18} className="animate-spin text-secondary" />
+              )}
+              {emailStatus === "valid" && <CheckCircle2 size={18} className="text-green-600" />}
+              {emailStatus === "invalid" && <AlertCircle size={18} className="text-red-500" />}
+            </span>
+          </div>
+          {emailStatus === "invalid" && (
+            <p id="email-error" className="mt-1.5 text-xs text-red-600">
+              {emailError}
+            </p>
+          )}
         </div>
       </div>
 
-      <div className="grid gap-5 sm:grid-cols-2">
-        <div>
-          <label htmlFor="projectType" className="mb-1.5 block text-sm font-semibold text-primary">
-            Project Type
-          </label>
-          <select
-            id="projectType"
-            name="projectType"
-            className="w-full rounded-xl border border-light bg-background px-4 py-3 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
-            defaultValue=""
-          >
-            <option value="" disabled>Select an option</option>
-            <option value="Web Development">Web Development</option>
-            <option value="Machine Learning">Machine Learning</option>
-            <option value="Digital Strategy">Digital Strategy</option>
-            <option value="Training/Workshop">Training / Workshop</option>
-            <option value="Other">Other</option>
-          </select>
-        </div>
-        <div>
-          <label htmlFor="budget" className="mb-1.5 block text-sm font-semibold text-primary">
-            Estimated Budget
-          </label>
-          <select
-            id="budget"
-            name="budget"
-            className="w-full rounded-xl border border-light bg-background px-4 py-3 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
-            defaultValue=""
-          >
-            <option value="" disabled>Select a range</option>
-            <option value="Under $500">Under $500</option>
-            <option value="$500 – $2,000">$500 – $2,000</option>
-            <option value="$2,000 – $5,000">$2,000 – $5,000</option>
-            <option value="$5,000+">$5,000+</option>
-            <option value="Not sure yet">Not sure yet</option>
-          </select>
-        </div>
+      <div>
+        <label htmlFor="projectType" className="mb-1.5 block text-sm font-semibold text-primary">
+          Project Type
+        </label>
+        <select
+          id="projectType"
+          name="projectType"
+          className="w-full rounded-xl border border-light bg-background px-4 py-3 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/30"
+          defaultValue=""
+        >
+          <option value="" disabled>Select an option</option>
+          <option value="Web Development">Web Development</option>
+          <option value="Machine Learning">Machine Learning</option>
+          <option value="Digital Strategy">Digital Strategy</option>
+          <option value="Training/Workshop">Training / Workshop</option>
+          <option value="Other">Other</option>
+        </select>
       </div>
 
       <div>
@@ -136,7 +193,11 @@ export default function ContactForm() {
         />
       </div>
 
-      <button type="submit" disabled={status === "loading"} className="btn-primary w-full disabled:opacity-60">
+      <button
+        type="submit"
+        disabled={status === "loading" || emailStatus === "checking"}
+        className="btn-primary w-full disabled:opacity-60"
+      >
         {status === "loading" ? "Sending..." : "Send Message"}
         {status !== "loading" && <Send size={18} />}
       </button>

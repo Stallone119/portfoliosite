@@ -64,7 +64,7 @@ export default function AboutPage() {
           </div>
           <div className="relative mx-auto aspect-[4/5] w-full max-w-sm overflow-hidden rounded-2xl shadow-card">
             <Image
-              src="https://images.unsplash.com/photo-1531427186611-ecfd6d936c79?w=800&q=80"
+              src="/images/profile/about-photo.jpg"
               alt={`${siteConfig.name} working at a desk`}
               fill
               className="object-cover"

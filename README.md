@@ -10,7 +10,7 @@ A complete, production-ready multipage portfolio website built with Next.js 14 (
 - **Tailwind CSS** (native PostCSS setup, not CDN)
 - **Framer Motion** for animation
 - **next-mdx-remote** for MDX-powered blog posts
-- **Resend** for the contact form API route
+- **Formspree** for contact form email delivery, with a built-in DNS-based email verification API route
 - **Lucide React** for icons
 - **next/font/google** for Playfair Display + Inter
 
@@ -24,16 +24,9 @@ npm install
 
 ### 2. Set up environment variables
 
-Copy `.env.example` to `.env.local` and fill in your values:
+No environment variables are required to run this project. Contact form submissions are sent directly to Formspree from the browser, and the email-verification route (`/api/verify-email`) uses Node's built-in DNS resolver — no API keys needed.
 
-```bash
-cp .env.example .env.local
-```
-
-- `RESEND_API_KEY` — get a free key from [resend.com](https://resend.com)
-- `CONTACT_TO_EMAIL` — the email address that should receive contact form submissions
-
-Without these set, the contact form API route will return a friendly error instead of crashing.
+If you want to swap in your own Formspree endpoint, update the URL in `app/contact/ContactForm.tsx`.
 
 ### 3. Run the dev server
 
@@ -54,27 +47,35 @@ npm run start
 
 1. Push this repository to GitHub.
 2. Import the project into [Vercel](https://vercel.com/new).
-3. Add the environment variables (`RESEND_API_KEY`, `CONTACT_TO_EMAIL`) in the Vercel project settings.
-4. Deploy — Vercel will detect Next.js automatically.
+3. Deploy — Vercel will detect Next.js automatically.
 
 ## Project Structure
 
 ```
 portfolio/
-├── app/                # Routes (App Router)
+├── app/                       # Routes (App Router)
 │   ├── about/
 │   ├── projects/[slug]/
 │   ├── services/
 │   ├── gallery/
 │   ├── blog/[slug]/
 │   ├── contact/
-│   └── api/contact/    # Contact form handler
-├── components/          # Reusable UI components
-├── data/                 # Site content (projects, skills, services, etc.)
-├── content/blog/         # MDX blog posts
-├── lib/                  # Utilities & MDX helpers
-└── public/               # Static assets (images, resume.pdf)
+│   └── api/verify-email/     # DNS-based email verification for the contact form
+├── components/                # Reusable UI components
+├── data/                       # Site content (projects, skills, services, etc.)
+├── content/blog/               # Blog post content
+├── lib/                         # Utilities & content helpers
+└── public/
+    ├── resume.pdf
+    └── images/
+        ├── profile/            # Hero & about portrait
+        ├── projects/           # Project card & case-study images
+        ├── gallery/             # Gallery page images
+        ├── testimonials/        # Testimonial avatars
+        └── blog/                # Blog post cover images
 ```
+
+Contact form submissions are sent directly from the browser to Formspree (see `app/contact/ContactForm.tsx`). Before sending, the form calls `/api/verify-email`, which does a DNS MX/A record lookup on the email's domain to confirm it can actually receive mail — catching typos and made-up domains without requiring any third-party email-verification API key.
 
 ## Customizing Content
 
@@ -93,9 +94,9 @@ Blog posts are plain `.mdx` files in `/content/blog` with frontmatter (`title`, 
 
 ## Replacing Placeholder Assets
 
-- `public/images/hero-portrait.jpg`, `public/images/about-photo.jpg` — replace with real photos (currently tiny placeholder files; the site actually renders remote Unsplash URLs by default, see `data/site-config.ts` and `Hero.tsx`/`about/page.tsx`)
+- All site images now live under `public/images/` (`profile/`, `projects/`, `gallery/`, `testimonials/`, `blog/`) and are referenced by local path in the data files, `Hero.tsx`, and `about/page.tsx`. Every image currently in these folders is a generated placeholder — swap each file for a real photo (keeping the same filename) and no code changes are needed.
 - `public/resume.pdf` — replace with your real resume
-- Update `siteConfig.social` links and `siteConfig.email` / `siteConfig.phone`
+- Update `siteConfig.social` links and `siteConfig.email` / `siteConfig.phone` in `data/site-config.ts`
 
 ## Accessibility
 

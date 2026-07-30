@@ -21,16 +21,10 @@ export interface Award {
 
 export const awards: Award[] = [
   {
-    title: "Final-Year Project Showcase Recognition",
-    description: "Fake News Detection System recognized as a standout project at the university tech expo.",
+    title: "Final-Year Project Showcase",
+    description: "Fake News Detection System showcased at the university tech expo.",
     issuer: "University Tech Expo",
-    year: "2023",
-  },
-  {
-    title: "Successful AI Companion Pilot",
-    description: "Led a 50-student pilot of the AI Mental Health Companion with strong positive feedback.",
-    issuer: "AI Health Initiative",
-    year: "2023",
+    year: "2026",
   },
   {
     title: "8+ Years of Consistent Tutoring Impact",
@@ -42,13 +36,13 @@ export const awards: Award[] = [
     title: "Nova Summit Engagement Growth",
     description: "Digital strategy work drove a measurable increase in event engagement and brand visibility.",
     issuer: "Nova Summit",
-    year: "2023",
+    year: "2026",
   },
   {
     title: "Conference Speaking Engagements",
     description: "Presented on technology, education, and digital strategy at 3 conferences and showcases.",
     issuer: "Various Conferences",
-    year: "2022-2024",
+    year: "2026",
   },
   {
     title: "Community Weekend Tutorial Program",

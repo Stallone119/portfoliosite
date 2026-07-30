@@ -63,7 +63,7 @@ export const experience: ExperienceItem[] = [
   {
     title: "IT Intern",
     organization: "Catholic University Library",
-    period: "2021 — 2022",
+    period: "2025",
     description:
       "Supported the digitization of library records and maintained internal systems, gaining hands-on experience with real-world IT infrastructure and database management under a small, mission-driven team.",
     type: "work",
@@ -71,7 +71,7 @@ export const experience: ExperienceItem[] = [
   {
     title: "Social Media Strategist",
     organization: "Nova Summit",
-    period: "2022 — 2023",
+    period: "2026",
     description:
       "Designed and executed the social media strategy for Nova Summit's annual event, growing engagement significantly and shaping the event's public-facing brand voice across platforms.",
     type: "work",
@@ -79,7 +79,7 @@ export const experience: ExperienceItem[] = [
   {
     title: "Digital Content & Brand Strategy Consultant",
     organization: "Independent / Freelance",
-    period: "2023 — Present",
+    period: "2026 — Present",
     description:
       "Partner with startups and small businesses to define brand voice, content strategy, and digital presence — turning scattered online activity into a clear, consistent identity that attracts customers.",
     type: "work",

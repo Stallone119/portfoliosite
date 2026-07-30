@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { Github, Linkedin, Twitter, Instagram, Mail } from "lucide-react";
+import { Github, Linkedin, Instagram, Mail, X as XIcon } from "lucide-react";
 import { siteConfig } from "@/data/site-config";
 
 const socialLinks = [
   { icon: Github, href: siteConfig.social.github, label: "GitHub" },
   { icon: Linkedin, href: siteConfig.social.linkedin, label: "LinkedIn" },
-  { icon: Twitter, href: siteConfig.social.twitter, label: "Twitter" },
+  { icon: XIcon, href: siteConfig.social.twitter, label: "X (Twitter)" },
   { icon: Instagram, href: siteConfig.social.instagram, label: "Instagram" },
 ];
 

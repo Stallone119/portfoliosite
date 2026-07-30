@@ -66,7 +66,7 @@ export default function Hero() {
           <div className="absolute inset-4 rounded-2xl bg-accent/20" />
           <div className="relative h-full w-full overflow-hidden rounded-2xl shadow-card">
             <Image
-              src="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=900&q=80"
+              src="/images/profile/hero-portrait.jpg"
               alt={`Portrait of ${siteConfig.name}`}
               fill
               priority
